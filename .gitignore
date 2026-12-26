@@ -1,0 +1,12 @@
+/target
+*.ppm
+.DS_Store
+
+# Drives of the local copy, made at the first start. They may hold programs of others.
+/partitions/
+# The original Windows 3.1, for comparison on the author's machine. Not ours to publish.
+/media/
+/seed/WIN31APPS/
+/docs/screenshots/real-*.png
+
+/.claude/
