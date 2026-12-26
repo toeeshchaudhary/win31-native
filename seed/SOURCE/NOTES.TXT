@@ -1,0 +1,9 @@
+Win31 Native sample notes
+=========================
+
+Drive C: is the system partition, D: is for applications and samples,
+and E: is for documents and pictures.
+
+Use Partition Manager to add more drives, or File Manager to browse them.
+Double-click a real .EXE or .COM file to run it with the embedded
+Rust-DOS runtime.  Press Ctrl+Alt+Q to return to the Win31 Native desktop.
