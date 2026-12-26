@@ -1,0 +1,301 @@
+# Rust-DOS as a libretro core
+
+Rust-DOS runs in [RetroArch](https://www.retroarch.com/) and the other
+[libretro](https://www.libretro.com/) frontends as the core `rust_dos_libretro`.
+It is the same emulator as the Rust-DOS program, with the frontend's window,
+sound, gamepads, save states and RetroAchievements. It is also how Rust-DOS
+runs on Android phones and tablets: in RetroArch for Android, with the core
+from the `-libretro-android-` zip (see [Installing](#installing)).
+
+## Installing
+
+Take the `rust-dos-<version>-libretro-<system>.zip` for your system from the
+[releases page](https://github.com/dividebysandwich/rust-dos/releases), and
+copy:
+
+* `rust_dos_libretro.so` (Linux), `.dll` (Windows) or `.dylib` (macOS) into
+  the frontend's cores folder (in RetroArch, *Settings → Directory → Cores*);
+* `rust_dos_libretro.info` into its info folder (*Core Info*).
+
+On a Linux distribution with musl instead of glibc (Alpine, postmarketOS),
+take the zip whose name ends in `-musl`: a RetroArch built for musl can't
+load the others.
+
+On Android, take the `-libretro-android-<abi>.zip` for the device
+(`arm64-v8a` on most phones and tablets, `armeabi-v7a` on 32-bit ones,
+`x86_64` for emulators and Chromebooks), copy `rust_dos_libretro_android.so`
+to the device and install it in RetroArch with *Load Core → Install or
+Restore a Core*.
+
+To build it yourself you need Rust only (no SDL):
+
+```sh
+cd libretro
+cargo build --release
+retroarch -L target/release/librust_dos_libretro.so <content>
+```
+
+On Linux with musl, set `RUSTFLAGS="-C target-feature=-crt-static"` first:
+rustup's Rust links statically there, which can't make a core.
+
+The libretro buildbot builds the core for RetroArch's *Online Updater* from
+[.gitlab-ci.yml](../.gitlab-ci.yml): Windows, Linux, macOS, iOS and tvOS,
+Android and webOS. The dynamic recompiler is there on x86-64 and AArch64;
+on 32-bit ARM the interpreter runs everything, as it does where the system
+allows no JIT (iOS and tvOS without a debugger's), which the core says as it
+starts.
+
+## Content
+
+| Content | What the core does |
+|---|---|
+| none (*Start Core*) | starts at the prompt; C: is an empty folder, `saves/rust-dos/drive_c` |
+| a folder | C: is the folder. With a `rust-dos.conf` in it, it is a [game package](../GAME-PACKAGES.md): a profile is made of it in `saves/rust-dos/games` the first time, with its settings, drives, manuals and `[autoexec]`, and what the game writes goes to `saves/rust-dos/saves/<name>` (unless its `[game]` has `overlay=false`). A GOG install or a folder of DOSBox configurations is imported as a game profile |
+| `.exe`, `.com`, `.bat` | C: is the program's folder, and the program runs |
+| `.dosc` | its game's `.dosz` (or `.zip`) beside it, with the `.dosc` over it (see [Packages made for DOSBox](../GAME-PACKAGES.md#packages-made-for-dosbox)) |
+| `.zip`, `.dosz`, `.7z` | a [game package](../GAME-PACKAGES.md): C:, read from the archive where it is, with a profile in `saves/rust-dos/games` made the first time and found after (made again when its configuration changes), from its `rust-dos.conf` if it has one; else it starts its one program, if it has one. What the game writes goes to `saves/rust-dos/saves/<name>` |
+| `.conf` | a [game profile](../CONFIGURATION.md#game-profiles), launched; a DOSBox configuration is imported as one first |
+| floppy image (`.img`, `.ima`, `.vfd`, `.86f`, …) | A:, with the prompt at A: |
+| CD image (`.iso`, `.cue`, `.chd`) | D:, with the prompt at D: |
+| hard disk image (`.img`, `.vhd`, `.hdd`) | C:. The image is left as it is: its changes go to a delta file in `saves/rust-dos/saves/<name>`, so one Windows install can be the base of many games (see [`-overlay`](../CONFIGURATION.md#mounting-drives)) |
+| `.m3u` | a list of disk images for one drive: the first goes in, the frontend's *Disc Control* changes them |
+
+`saves/rust-dos` is the core's folder in the frontend's save directory.
+With RetroArch's *Sort Saves into Folders by Core Name*, the directory it
+hands over is that folder already, and the core uses it as it is rather
+than making a `rust-dos` folder in it; one made there by an older core,
+with games in it, is still used.
+
+On Android, content from folders RetroArch reaches through the system's file
+picker (Storage Access Framework, `saf://` and `content://` paths) works
+through the frontend's file access (VFS): folders as C:, disk and CD images,
+archives and `rust-dos.conf` files. DOS sees the files there without their
+dates, and renaming a file there copies it.
+
+With the core option **Boot disk images**, floppy and hard disk images start
+from their boot sector (`BOOT`) instead, for systems such as Windows 95 and
+self-booting games.
+
+A DOSBox `GAME.conf` beside `GAME.zip` or `GAME.dosz`, even one with only
+an `[autoexec]`, is imported into the game's profile with the archive as C:
+before its commands: `REMOUNT C D` moves the game to D:,
+`SUBST` makes one of its folders a drive, and an `IMGMOUNT C` or `BOOT` of an
+operating system's image beside it, or named from the OS images folder, takes
+C:. `[rust-dos] os=win98se` in it starts the game in that system, as the
+**Boot OS** option does. A `GAME.dosc` and the `DOS.YML` in either are used too
+(see [Packages made for DOSBox](../GAME-PACKAGES.md#packages-made-for-dosbox)).
+A package with launch configurations opens the settings window on the ways to
+start it (pick with the D-pad, A to start). A game's gamepad mapping plays on
+the first port set to **Gamepad as keyboard** in *Controls → Port 1 Controls*,
+its action wheel included.
+
+**OS images (optional).** You usually don't need one. DOS games run on
+the core's own DOS, and Windows 95, 98 and 3.1 games run on the built-in
+Windows (see [Windows games](#windows-games)), with no operating system
+installed anywhere. Skip this part unless a game doesn't run that way,
+or you know it has to run under the real system.
+
+If you do need one: an OS image is a hard disk image with an operating
+system already installed on it, such as Windows 98 SE, and the core can
+start a game inside that system instead of on its own DOS. Making the
+image means installing the system on it first, as
+[win9x-howto.md](../docs/win9x-howto.md) describes. Then:
+
+* Put the image in the `rust-dos/os` folder inside the frontend's system
+  folder (in RetroArch, *Settings → Directory → System/BIOS*), for
+  example `system/rust-dos/os/win98se.img`. `.img`, `.vhd` and `.ima`
+  files are found there.
+* The core option **Boot OS** (*System*) lists the images there by file
+  name, without the extension: `win98se.img` shows as `WIN98SE`. The
+  list is read when the core loads, so reload the core after adding an
+  image.
+* With an image chosen, loading a game's zip, `.dosz` or folder boots
+  that system from the image as C: (`BOOT -l C`) and puts the game on
+  D:. The game gets a profile as any package does, with the drives of
+  its [`automount` folder](../GAME-PACKAGES.md#the-automount-folder).
+* A game with a configuration of its own (a `rust-dos.conf` or
+  `dosbox.conf` in it, or a DOSBox `GAME.conf` beside `GAME.zip`)
+  ignores **Boot OS** and runs as its configuration says. So do an
+  `.exe` loaded directly and disk images loaded as content.
+* The image file itself is never written. What the system and the game
+  change on C: (a game installed from D: to C:, saved settings) goes to
+  a delta file for that game in `saves/rust-dos/saves/<name>`. One
+  installed image serves every game, and each game sees only its own
+  changes.
+
+At the prompt, `REMOUNT WIN98SE C` (or `IMGMOUNT C WIN98SE`) mounts an
+image from that folder by its name.
+
+## Windows games
+
+Windows 95 and 98 games, and Windows 3.1 programs, usually need no operating
+system image. The core has the built-in Windows: KERNEL32, USER32, GDI32,
+DirectX and the other system DLLs are written into the emulator, as its DOS
+is, so a Windows game starts from the DOS prompt like a DOS game, with no
+Windows files. It starts when a Windows program runs: load the game's
+`.exe`, folder or archive as content. The core option **Built-in Windows**
+(*System*), `builtin_windows` in the `[emulator]` section of `rust-dos.conf`
+and `windows=builtin` in a game profile's `[game]` turn it on from the
+start, or off. A GOG install whose launcher starts a Windows program gets
+such a profile when it is imported. The core options **Windows version**,
+**Windows language**, **Windows resolution** and **Windows color depth** set
+`windows_version`, `windows_locale`, `windows_resolution` and
+`windows_color_depth` ([CONFIGURATION.md](../CONFIGURATION.md#emulator)); a
+change takes effect for the next Windows program that starts when none runs.
+[builtin-windows.md](../docs/builtin-windows.md) says how to use it and
+install a game from its CD,
+[compatibility.md](../docs/compatibility.md#windows-games-on-the-built-in-windows)
+lists the games known to run, and
+[Windows games](../CONFIGURATION.md#windows-games) in CONFIGURATION.md has a
+profile to start from.
+
+Booting an installed Windows 95 or 98 from an OS image with **Boot OS**
+(see [Content](#content)) is the fallback. Use it for a game the
+built-in Windows doesn't run yet (it stops with a message naming the
+function it lacks), or when the game has to behave exactly as on real
+Windows: the built-in DLLs cover what the tested games call, and
+[What differs from Windows 98](../docs/builtin-windows.md#what-differs-from-windows-98)
+lists where they behave differently. The image needs Windows installed
+in it first, as [win9x-howto.md](../docs/win9x-howto.md) describes.
+
+## Settings
+
+Settings come in layers, each over the one before:
+
+1. Rust-DOS's defaults;
+2. `rust-dos.conf` in the frontend's system folder, in `system/rust-dos/`
+   (or `system/` itself), with every setting of
+   [CONFIGURATION.md](../CONFIGURATION.md) and `[drives]` and `[autoexec]`;
+3. the core options (*Quick Menu → Core Options*), each of which leaves the
+   setting to `rust-dos.conf` until it is changed;
+4. the content's own profile or `rust-dos.conf`.
+
+The core options are in five groups: *System*, *Video*, *Audio*, *Input*
+and *Advanced*, which has what few games need: the sound cards' ports,
+IRQs and DMA channels, the ToadForce's memory, gamma and identity, and
+the built-in Windows' color depth. A card's options show only while the
+machine has that card, as the layers above give it or an option just
+changed in the menu does: the ToadForce's with the ToadForce, the 3dfx
+OpenGL options with a 3dfx card, the Vérité's with the Vérité, the Sound
+Blaster's and the Ultrasound's with those cards, and the built-in
+Windows' unless it is off. A frontend without core options of version 2,
+or one that can't call the core back to show and hide them, shows them
+all.
+
+Before 1.11.0 the built-in Windows' options had other keys, which the
+frontend saves their values under: `rust_dos_win32`,
+`rust_dos_win32_version`, `rust_dos_win32_locale`, `rust_dos_win32_desktop`
+and `rust_dos_win32_depth` are now `rust_dos_builtin_windows`,
+`rust_dos_windows_version`, `rust_dos_windows_locale`,
+`rust_dos_windows_resolution` and `rust_dos_windows_color_depth`. A value
+saved under an old key carries over: the core moves it to the new key,
+which the frontend then saves, unless the new key has a value of its own.
+A frontend that can't set an option keeps the value under the old key, and
+the core still reads it from there. The old keys are hidden from the menu.
+A frontend without core options of version 2 starts the new keys at their
+defaults. The core also gives `rust-dos.conf` and the profiles the new
+names of the settings, as
+[CONFIGURATION.md](../CONFIGURATION.md#the-built-in-windows) says.
+
+A SoundFont (`soundfont=`) and MT-32 ROMs (`mt32roms=`) are set in
+`rust-dos.conf`; relative paths are relative to its folder, so they can be put
+beside it. The MT-32 also needs munt's library (`libmt32emu`) on the system.
+The Roland Sound Canvas (`midisynth=sc55`) finds its ROMs in a `sc55-roms`
+folder of the system directory or of its `rust-dos` folder, by their contents
+(zip archives too); the core doesn't download them.
+
+The settings window (**Ctrl+F12**, `DOSCONFIG` at the prompt, or **L3+R3** on
+the gamepad) is there too: F2 saves into `rust-dos.conf`, or into the game's
+profile while one plays. Hardware changes wait for the program running to end,
+as in the program; the memory size (`memsize`) changes when the content starts
+again.
+
+## The 3dfx Voodoo with OpenGL
+
+With the core option **3dfx Voodoo** on and **3D renderer** set to Auto
+(the default) or OpenGL, the frontend's OpenGL draws the card's picture, as
+the program's window does: at **3dfx OpenGL scale** times its resolution
+(`voodoo_scale`), with **3dfx OpenGL antialiasing** (`voodoo_msaa`) and
+**3dfx OpenGL dithering** (`voodoo_dither`, the card's dither pattern, on by
+default). That needs RetroArch's `glcore` or `gl` video driver: OpenGL 3, or
+OpenGL ES 3 as RetroArch has on Android. The renderer is picked when content
+is loaded; without such a driver, or with **3D renderer** set to Software,
+the software renderer draws the card. With OpenGL ES, antialiasing takes the
+pixels' resolved colours where a draw blends, as on a desktop driver without
+`GL_ARB_sample_shading`. A Voodoo3 or Banshee (`machine=svga_voodoo3` or
+`svga_banshee`) is drawn the same way, the core option **3dfx Voodoo**
+aside: the renderer composes its whole desktop, with the video overlay and
+the hardware cursor, and does the card's 2D operations on the GPU, as in
+the program's window. With OpenGL ES, the 2D operations, and the reads of
+any 3dfx card's buffers, stay on the CPU, as ES can't read the buffers
+back. Save states and the settings window work as with the software
+renderer; while the settings window or the performance overlay is open, the
+card's picture is the software one.
+
+## The ToadForce with OpenGL
+
+With `machine=svga_toadforce`, the frontend's OpenGL draws the
+ToadForce's triangles, as the program's window does, unless `renderer` is
+`software` (the core option **3D renderer** set to Software). That
+needs RetroArch's `glcore` or `gl` video driver with desktop OpenGL 3.2;
+the core asks for it when content with a ToadForce is loaded. Without it
+the card draws on the processor, which a 3D game at a high resolution
+doesn't keep up with. A 16- or 32-bit picture is shown from the GPU's
+copy when that has all of it, and is read back into the card's memory
+while the settings window, the performance overlay, the action wheel or
+a monochrome monitor needs it. Other pictures, save states and the
+program's own reads of card memory are read back too, as is everything
+the GPU has before the frontend takes its OpenGL context away.
+
+The core options **ToadForce memory**, **ToadForce gamma** and
+**ToadForce identity** (*Advanced*) set `toadforce_memory`,
+`toadforce_gamma` and `toadforce_identity`.
+
+## Sound cards
+
+The core options under *Advanced* set the Sound Blaster's port, IRQ, DMA
+and high DMA (`sbbase`, `irq`, `dma` and `hdma`) and the Gravis
+Ultrasound's port, IRQ and DMA (`gusbase`, `gusirq` and `gusdma`), for
+a game whose setup only offers other values. A change takes effect when
+no program runs.
+
+## Controls
+
+* **Keyboard**: every key of a PC keyboard. RetroArch's hotkeys take some
+  keys first; turn on *Game Focus* (Scroll Lock by default) to give the whole
+  keyboard to DOS. The keyboard layout DOS types with is the core option
+  *Keyboard layout* (US by default).
+* **Mouse**: RetroArch's mouse is the DOS mouse (*Mouse speed* scales it).
+  With *Right stick moves the mouse*, the gamepad's right stick moves it and
+  R2 and L2 are its buttons.
+* **Gamepads**: ports 1 and 2 are the game port's joysticks (*Gamepad (game
+  port joystick)*): the sticks, the D-pad and four buttons. As *Gamepad as
+  keyboard*, a gamepad presses keys instead: the D-pad and the left stick
+  are the cursor keys, B Ctrl, A Alt, Y Space, X Shift, Start Enter, Select
+  Esc, L and R Page Up and Page Down, L2 Tab and R2 Backspace.
+* **Ctrl+F4** puts the next disk in the drives mounted from lists of images.
+* **Ctrl+Shift+M** shows the running game's manuals and extras (its
+  profile's `manual=` lines and `saves/rust-dos/games/<name>.extras`) over
+  the picture.
+* **Ctrl+Shift+F12** shows the performance overlay.
+
+The program's save state, fast forward, rewind, pause and recording hotkeys
+are the frontend's own here.
+
+## Save states and RetroAchievements
+
+Save states hold the whole machine, as the program's do, and the frontend
+keeps them; rewind works through them. Files on the host and in disk images
+aren't part of a state.
+
+RetroAchievements are the frontend's: the core gives it the MS-DOS memory
+map the DOS achievement sets read, with the game's memory at address 0. The frontend knows DOS games by
+their `.zip` or `.dosz` archive, so load them that way for their
+achievements. The Rust-DOS program's own RetroAchievements client isn't in
+the core.
+
+## What isn't in the core
+
+* The program's CRT shaders (the frontend has shaders of its own).
+* MIDI out of the host's MIDI ports (`midisynth=host`).
+* The debug server.

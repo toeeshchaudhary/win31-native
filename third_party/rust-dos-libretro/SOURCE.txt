@@ -1,0 +1,4 @@
+Rust-DOS libretro core, version 1.11.0 (commit 407b083)
+from https://github.com/dividebysandwich/rust-dos
+License: GPL-2.0-or-later (see LICENSE and THIRD-PARTY-NOTICES in this directory)
+This is the prebuilt linux-x86_64 libretro core used by Win31 Native's real DOS/Win16 runtime.
