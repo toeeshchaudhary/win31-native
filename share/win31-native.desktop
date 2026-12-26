@@ -1,0 +1,10 @@
+# Desktop launcher for Win31 Native. scripts/install.sh fills in Exec/Path for the current user.
+[Desktop Entry]
+Type=Application
+Name=Windows 3.1
+Comment=Native Rust reimplementation of the Windows 3.1 desktop
+Exec=win31-native
+Path=
+Icon=win31-native
+Terminal=false
+Categories=Utility;
