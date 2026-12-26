@@ -1,0 +1,225 @@
+/* Win31 Native website. Plain CSS, no build step. */
+
+:root {
+  --teal: #008080;
+  --navy: #000080;
+  --face: #c0c0c0;
+  --shadow: #808080;
+  --sans: Arial, "Liberation Sans", Helvetica, sans-serif;
+  --mono: "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
+  --bar: 24px;
+}
+
+* { box-sizing: border-box; border-radius: 0; }
+[hidden] { display: none !important; }
+
+html { background: var(--teal); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; color: #000; font: 15px/1.45 var(--sans); }
+body.has-max { overflow: hidden; }
+
+/* Things that only work with the script. */
+html:not(.js) .needs-js { display: none !important; }
+
+p, ul, ol, pre, h1, h2, h3 { margin: 0; }
+img { display: block; }
+.icon img, .programs img, .task img { image-rendering: pixelated; }
+a { color: #0000d0; }
+code, kbd, pre { font-family: var(--mono); font-size: 13px; }
+
+:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.win:focus, .win:focus-visible { outline: none; }
+
+.skip { position: absolute; left: -999px; top: 4px; z-index: 9999; background: #fff; padding: 8px 12px; }
+.skip:focus { left: 4px; }
+
+/* --- Windows ------------------------------------------------------------------ */
+
+/* The sizing border: black line, grey, black line, with a notch near each corner. */
+.win { position: relative; min-width: 0; background: var(--face); border: 1px solid #000; padding: 3px; scroll-margin: 12px; }
+.win::before, .win::after { content: ""; position: absolute; border: 0 solid #000; pointer-events: none; }
+.win::before { inset: 0 calc(var(--bar) + 4px); border-width: 0 1px; }
+.win::after { inset: calc(var(--bar) + 4px) 0; border-width: 1px 0; }
+.frame { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; border: 1px solid #000; background: #fff; }
+
+.bar { flex: none; display: flex; align-items: stretch; height: calc(var(--bar) + 1px); border-bottom: 1px solid #000; background: var(--navy); color: #fff; }
+.bar .title { flex: 1; min-width: 0; padding: 0 6px; font: bold 15px/var(--bar) var(--sans); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.js .free .win:not(.active) .bar { background: #fff; color: #000; }
+
+.box { flex: none; position: relative; width: calc(var(--bar) + 1px); padding: 0; border: 0; background: var(--face); color: #000; cursor: default; }
+.box.sys { border-right: 1px solid #000; }
+.box.min, .box.max { border-left: 1px solid #000; box-shadow: inset 1px 1px #fff, inset -1px -1px var(--shadow); }
+.box.min:active, .box.max:active { box-shadow: inset 1px 1px var(--shadow); }
+.box.sys:active, .box.sys[aria-expanded="true"] { background: var(--shadow); }
+.box svg { display: block; margin: auto; pointer-events: none; }
+.box:focus-visible { outline: 2px dotted #000; outline-offset: -4px; }
+
+.client { flex: 1; min-height: 0; overflow: auto; }
+.text { padding: 16px 20px 18px; }
+.text > * + * { margin-top: 10px; }
+.text h3 { font-size: 15px; }
+.text > * + h3 { margin-top: 18px; }
+.text ul:not([class]) { padding-left: 18px; list-style: square; }
+.text ul:not([class]) li + li { margin-top: 4px; }
+
+/* --- Controls ------------------------------------------------------------------ */
+
+.btn { display: inline-block; min-height: 32px; padding: 5px 14px 6px; border: 1px solid #000; background: var(--face); box-shadow: inset 2px 2px #fff, inset -2px -2px var(--shadow); color: #000; font: bold 14px/19px var(--sans); text-align: center; text-decoration: none; cursor: default; }
+.btn.default { border-width: 2px; padding: 4px 13px 5px; }
+.btn:active, .btn[aria-pressed="true"] { box-shadow: inset 2px 2px var(--shadow); }
+.btn[aria-pressed="true"] { background: #fff; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.note { color: #505050; font-size: 13px; }
+
+.menubar { flex: none; display: flex; padding: 0 4px; border-bottom: 1px solid #000; background: #fff; }
+.menubar button { padding: 2px 9px 3px; border: 0; background: none; color: #000; font: bold 14px/19px var(--sans); cursor: default; }
+.menubar button[aria-expanded="true"] { background: var(--navy); color: #fff; }
+.menubar button:focus-visible { outline-offset: -2px; }
+.menubar u, .menu u { text-underline-offset: 2px; }
+
+.menu { position: absolute; z-index: 9500; min-width: 170px; margin: 0; padding: 2px 0; border: 1px solid #000; background: #fff; }
+.menu button { display: block; width: 100%; padding: 3px 24px; border: 0; background: none; color: #000; font: bold 14px/19px var(--sans); text-align: left; white-space: nowrap; cursor: default; position: relative; }
+.menu button:hover, .menu button:focus { outline: none; background: var(--navy); color: #fff; }
+.menu button[aria-disabled="true"] { background: none; color: var(--shadow); }
+.menu button[aria-disabled="true"]:focus { outline: 1px dotted #000; outline-offset: -2px; }
+.menu button[aria-checked="true"]::before { content: "✓"; position: absolute; left: 7px; }
+.menu hr { margin: 3px 0; border: 0; border-top: 1px solid #000; }
+
+/* --- Read Me and Setup --------------------------------------------------------- */
+
+h1 img { width: 365px; max-width: 100%; height: auto; image-rendering: pixelated; }
+.lead { font-size: 20px; font-weight: bold; line-height: 1.3; }
+
+.steps { padding-left: 24px; }
+.steps li::marker { font-weight: bold; }
+.steps li + li { margin-top: 10px; }
+.code { position: relative; display: flex; gap: 8px; align-items: flex-start; margin-top: 4px; }
+.steps pre { flex: 1; min-width: 0; margin-top: 4px; padding: 6px 9px; border: 1px solid #000; background: #fff; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code pre { margin-top: 0; }
+.code .btn { flex: none; width: 76px; padding-inline: 4px; }
+kbd { padding: 0 4px; border: 1px solid #000; background: var(--face); font-size: 12px; }
+
+/* --- Program Manager ------------------------------------------------------------ */
+
+.workspace { padding: 12px; }
+.group { border: 1px solid #000; outline: 3px solid var(--face); outline-offset: 0; box-shadow: 0 0 0 4px #000; margin: 4px; background: #fff; }
+.group + .group { margin-top: 20px; }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; padding: 12px 6px; list-style: none; }
+.icon, .task { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; padding: 4px 0; border: 0; background: none; color: #000; font: 13px/1.25 var(--sans); text-align: center; text-decoration: none; cursor: default; }
+.icon span, .task span { max-width: 100%; padding: 1px 4px 2px; }
+.icon:hover span, .icon:focus-visible span, .task:hover span, .task:focus-visible span { background: var(--navy); color: #fff; }
+.icon:focus-visible { outline: 1px dotted #000; outline-offset: 0; }
+.grouptray { display: flex; padding: 14px 4px 0; }
+.grouptray .icon { width: 104px; }
+
+/* --- DOS prompt ------------------------------------------------------------------ */
+
+.screen { display: flex; flex-direction: column; padding: 8px 10px; background: #000; color: #d0d0d0; cursor: text; }
+.screen pre { font-size: 13.5px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+.screen pre:focus-visible { outline-color: #ffff00; }
+#dos-form { display: flex; font: 13.5px/1.35 var(--mono); }
+#dos-in { flex: 1; min-width: 0; padding: 0; border: 0; background: #000; color: #fff; font: inherit; caret-color: #fff; caret-shape: block; }
+#dos-in:focus { outline: none; }
+#dos-form:focus-within { outline: 1px dotted #ffff00; outline-offset: 3px; }
+
+/* --- Features ---------------------------------------------------------------------- */
+
+.programs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px 18px; padding: 4px 0 6px; list-style: none; }
+.programs li { display: flex; gap: 11px; margin: 0; }
+.programs img { flex: none; }
+.programs b, .programs span { display: block; font-size: 14px; line-height: 1.35; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 24px; padding-top: 14px; border-top: 1px solid #000; }
+.cols p { margin-top: 5px; }
+
+/* --- Minesweeper ---------------------------------------------------------------------- */
+
+.minebox { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px; background: var(--face); text-align: center; }
+.minehead { display: flex; justify-content: space-between; align-items: center; width: calc(9 * var(--cell) + 6px); }
+.minehead output { padding: 1px 5px; border: 1px solid #000; background: #000; color: #ff3030; font: bold 20px/26px var(--mono); }
+#mine-grid { --edge: 3px; display: grid; border: 3px solid; border-color: var(--shadow) #fff #fff var(--shadow); }
+.minebox { --cell: 32px; }
+#mine-grid > div { display: flex; }
+.cell { width: var(--cell); height: var(--cell); padding: 0; border: 0; background: var(--face); box-shadow: inset 2px 2px #fff, inset -2px -2px var(--shadow); color: #000; font: bold 18px/var(--cell) var(--sans); cursor: default; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.cell.open { box-shadow: inset 1px 1px var(--shadow); }
+.cell.boom { background: #ff0000; }
+.cell svg { display: block; margin: auto; pointer-events: none; }
+.cell:focus-visible { outline: 2px solid #000; outline-offset: -4px; }
+.n1 { color: #0000ff; } .n2 { color: #006400; } .n3 { color: #d00000; } .n4 { color: #000080; }
+.n5 { color: #800000; } .n6 { color: #005c5c; } .n7 { color: #000; } .n8 { color: #505050; }
+.minebox .note { color: #303030; }
+
+/* --- Minimised windows, dragging --------------------------------------------------------- */
+
+.tray { position: fixed; left: 12px; bottom: 10px; z-index: 8000; display: flex; gap: 6px; pointer-events: none; }
+.task { width: 104px; pointer-events: auto; background: var(--teal); color: #fff; }
+.task:focus-visible { outline: 2px solid #fff; outline-offset: 0; }
+.outline { position: absolute; z-index: 8500; border: 4px solid var(--shadow); outline: 1px solid #000; outline-offset: -5px; pointer-events: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+footer { padding: 6px 20px 28px; color: #fff; font-size: 14px; text-align: center; }
+footer a { color: #fff; }
+footer :focus-visible { outline-color: #fff; }
+
+/* --- Narrow screens: a stack ----------------------------------------------------------------- */
+
+.desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 760px; margin: 0 auto; padding: 12px; }
+
+@media (max-width: 999px) {
+  .bar .box, .menubar, .note.mouse { display: none; }
+  .btn { min-height: 44px; padding: 11px 16px 12px; }
+  .btn.default { padding: 10px 15px 11px; }
+  .code .btn { min-height: 40px; padding: 9px 4px 10px; }
+  .screen { max-height: 560px; }
+  #dos-in { font-size: 16px; }
+  #dos-form { align-items: baseline; padding: 6px 0; }
+}
+@media (max-width: 500px) {
+  .icons { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 2px; }
+  .text { padding: 14px 14px 16px; }
+  .screen pre { font-size: 12px; }
+  .code { flex-direction: column; align-items: stretch; }
+  .code .btn { align-self: flex-start; }
+}
+
+/* --- Wide screens: a desktop ------------------------------------------------------------------- */
+
+@media (min-width: 1000px) {
+  .desk { position: relative; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 20px 0; align-items: start; max-width: 1480px; padding: 18px 20px 24px; }
+  .bar .title { cursor: default; }
+  #progman { grid-area: 1 / 1 / 2 / 13; min-height: 400px; display: flex; flex-direction: column; }
+  #progman .frame { flex: 1; }
+  #progman .workspace { padding-right: 70px; }
+  #readme { grid-area: 1 / 12 / 2 / 25; margin-top: 44px; z-index: 2; }
+  #dos { grid-area: 2 / 2 / 3 / 13; min-height: 410px; }
+  #setup { grid-area: 2 / 13 / 3 / 25; margin-left: 20px; }
+  #features { grid-area: 3 / 1 / 4 / 17; margin-right: max(0px, calc((1240px - 100vw) / 5)); }
+  #mines { grid-area: 3 / 17 / 4 / 25; margin-top: 64px; width: 344px; justify-self: center; }
+  #limits { grid-area: 4 / 2 / 5 / 15; }
+  #licence { grid-area: 4 / 16 / 5 / 25; margin-top: 34px; }
+
+  .free { display: block; }
+  .free .win { position: absolute; margin: 0 !important; }
+  .free .win.maxed { position: fixed; inset: 0 !important; width: auto !important; height: auto !important; z-index: 7000 !important; border: 0; padding: 0; }
+  .free .win.maxed::before, .free .win.maxed::after { display: none; }
+  .free .bar { touch-action: none; user-select: none; -webkit-user-select: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (forced-colors: active) {
+  .btn, .box, .cell { border: 1px solid ButtonText; }
+}
+
+/* The start-up screens. */
+.booting { overflow: hidden; }
+#boot { position: fixed; inset: 0; z-index: 10000; background: #000; color: #aaa; cursor: default; }
+#boot.ready { background: var(--teal); cursor: wait; }
+#boot [hidden] { display: none; }
+#boot pre { margin: 0; padding: 12px; font: 16px/1.25 var(--mono); white-space: pre-wrap; }
+.boot-skip { position: absolute; right: 12px; bottom: 10px; color: #aaa; font-size: 13px; }
+.boot-logo {
+  position: absolute; inset: 0; margin: auto; image-rendering: pixelated;
+  width: auto; height: min(850px, 92vh, 92vw * 425 / 355); animation: boot-draw .3s steps(9) both;
+}
+/* From the bottom up, as WIN.COM drew it. */
+@keyframes boot-draw { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }

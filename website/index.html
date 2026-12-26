@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Win31 Native: Windows 3.1, rebuilt in Rust</title>
+<meta name="description" content="Windows 3.1, rebuilt from scratch in Rust for any 64-bit Linux PC: Program Manager, File Manager, about 20 programs of its own and a DOS that runs real DOS programs, in one file of about 6.2 MB.">
+<meta name="theme-color" content="#008080">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#readme">Skip to Read Me</a>
+  <main class="desk" id="desk">
+    <section class="win " id="readme" aria-labelledby="readme-title" tabindex="-1">
+      <div class="frame">
+        <header class="bar"><p class="title" id="readme-title">Read Me</p></header>
+        <div class="client text">
+          <h1><img src="icons/wordmark.svg" width="365" height="50" alt="Win31 Native"></h1>
+          <p class="lead">This is Windows 3.1, rebuilt in Rust, for any 64-bit Linux PC.</p>
+          <p>Every part was written again from scratch: Program Manager, File Manager, about 20 programs from Notepad and Paintbrush to Solitaire, and the DOS underneath, which runs real DOS programs. It contains none of Microsoft's program code, and you install no copy of Windows or DOS.</p>
+          <p>It is a native Rust build: a single program of about 6.2&nbsp;MB, with sound, in an ordinary Linux window.</p>
+          <p class="buttons"><a class="btn default" href="#setup">How to install</a> <a class="btn" href="https://github.com/toeeshchaudhary/win31-native">Source on GitHub</a></p>
+          <p class="note">This page is drawn to look like the program. It is not the program running in your browser.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="win " id="progman" aria-labelledby="progman-title" tabindex="-1">
+      <div class="frame">
+        <header class="bar"><h2 class="title" id="progman-title">Program Manager</h2></header>
+        <div class="client workspace">
+          <section class="group" id="group-main" aria-labelledby="group-main-title">
+            <header class="bar"><h3 class="title" id="group-main-title">Main</h3></header>
+            <ul class="icons">
+              <li><a class="icon" href="#readme"><img src="icons/readme.svg" width="32" height="32" alt=""><span>Read Me</span></a></li>
+              <li><a class="icon" href="#setup"><img src="icons/setup.svg" width="32" height="32" alt=""><span>Setup</span></a></li>
+              <li><a class="icon" href="#features"><img src="icons/features.svg" width="32" height="32" alt=""><span>Features</span></a></li>
+              <li><a class="icon" href="#dos"><img src="icons/dos.svg" width="32" height="32" alt=""><span>DOS Prompt</span></a></li>
+              <li><a class="icon" href="#limits"><img src="icons/limits.svg" width="32" height="32" alt=""><span>What Does Not Work</span></a></li>
+              <li><a class="icon" href="#licence"><img src="icons/licence.svg" width="32" height="32" alt=""><span>Licence</span></a></li>
+              <li><a class="icon" href="https://github.com/toeeshchaudhary/win31-native"><img src="icons/source.svg" width="32" height="32" alt=""><span>Source on GitHub</span></a></li>
+            </ul>
+          </section>
+          <section class="group needs-js" id="group-games" aria-labelledby="group-games-title">
+            <header class="bar"><h3 class="title" id="group-games-title">Games</h3></header>
+            <ul class="icons">
+              <li><a class="icon" href="#mines"><img src="icons/mines.svg" width="32" height="32" alt=""><span>Minesweeper</span></a></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="win " id="setup" aria-labelledby="setup-title" tabindex="-1">
+      <div class="frame">
+        <header class="bar"><h2 class="title" id="setup-title">Setup</h2></header>
+        <div class="client text">
+          <p>You need x86-64 Linux with glibc, a current Rust toolchain (it is built with Rust 1.100), and a network connection for the first build.</p>
+          <ol class="steps">
+            <li><p>Get the source.</p>
+<pre><code>git clone https://github.com/toeeshchaudhary/win31-native.git
+cd win31-native</code></pre></li>
+            <li><p>Build it and try it.</p>
+<pre><code>cargo run --release</code></pre></li>
+            <li><p>Install it for your user, with an entry called <b>Windows&nbsp;3.1</b> in the application menu. This does not need root.</p>
+<pre><code>scripts/install.sh</code></pre></li>
+          </ol>
+          <p>To run a DOS program, put it in one of the drives, which are ordinary folders in <code>~/.local/share/win31-native</code>, and double-click it in File Manager. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> brings you back at any time.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="win " id="dos" aria-labelledby="dos-title" tabindex="-1">
+      <div class="frame">
+        <header class="bar"><h2 class="title" id="dos-title">DOS Prompt</h2></header>
+        <div class="client screen">
+<pre id="dos-out" role="log" aria-label="DOS output" tabindex="0">C:\&gt;VER
+
+Win31 Native DOS, compatible with version 6.22
+
+C:\&gt;TYPE DOS.TXT
+Win31 Native has its own DOS and its own PC to run it on, all in Rust:
+
+  Processor  80386 in real mode
+  Screen     VGA, up to 256 colours
+  Sound      AdLib/OPL3, Sound Blaster 16
+             and PC speaker
+  Memory     640 KB, and XMS above it
+  Prompt     Batch files, pipes, redirection
+
+.COM, .EXE and .BAT files for DOS run in it.
+The shareware Wolfenstein 3D has been run, with Sound Blaster sound.
+</pre>
+          <form id="dos-form" class="needs-js" autocomplete="off"><label for="dos-in" id="dos-prompt">C:\&gt;</label><input id="dos-in" type="text" aria-label="DOS command" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="120"></form>
+        </div>
+      </div>
+    </section>
+
+    <section class="win " id="features" aria-labelledby="features-title" tabindex="-1">
+      <div class="frame">
+        <header class="bar"><h2 class="title" id="features-title">Features</h2></header>
+        <div class="client text">
+          <h3>Its own programs</h3>
+          <p>Each one is written in Rust for this project.</p>
+          <ul class="programs">
+          <li><img src="icons/fileman.svg" width="32" height="32" alt=""><div><b>File Manager</b><span>Browse drives; create, rename, delete and open files.</span></div></li>
+          <li><img src="icons/notepad.svg" width="32" height="32" alt=""><div><b>Notepad</b><span>Plain text, with find and undo.</span></div></li>
+          <li><img src="icons/write.svg" width="32" height="32" alt=""><div><b>Write</b><span>Word wrap, bold, italic, underline and alignment.</span></div></li>
+          <li><img src="icons/paint.svg" width="32" height="32" alt=""><div><b>Paintbrush</b><span>Pencil, brush, fill, shapes and undo, for BMP pictures.</span></div></li>
+          <li><img src="icons/calc.svg" width="32" height="32" alt=""><div><b>Calculator</b><span>Standard and scientific.</span></div></li>
+          <li><img src="icons/cardfile.svg" width="32" height="32" alt=""><div><b>Cardfile</b><span>Reads and writes the original .CRD card files.</span></div></li>
+          <li><img src="icons/calendar.svg" width="32" height="32" alt=""><div><b>Calendar</b><span>Day and month views, notes and alarms.</span></div></li>
+          <li><img src="icons/clock.svg" width="32" height="32" alt=""><div><b>Clock</b><span>Hands or digits.</span></div></li>
+          <li><img src="icons/solitaire.svg" width="32" height="32" alt=""><div><b>Solitaire</b><span>Klondike, with undo, score and timer.</span></div></li>
+          <li><img src="icons/mines.svg" width="32" height="32" alt=""><div><b>Minesweeper</b><span>Three levels. One of them is on this page.</span></div></li>
+          <li><img src="icons/soundrec.svg" width="32" height="32" alt=""><div><b>Sound Recorder</b><span>Plays, edits and saves WAVE files.</span></div></li>
+          <li><img src="icons/mplayer.svg" width="32" height="32" alt=""><div><b>Media Player</b><span>WAVE, and MIDI through its own synthesizer.</span></div></li>
+          <li><img src="icons/charmap.svg" width="32" height="32" alt=""><div><b>Character Map</b><span>Find and copy special characters.</span></div></li>
+          <li><img src="icons/clipbrd.svg" width="32" height="32" alt=""><div><b>Clipboard Viewer</b><span>Shows what was copied.</span></div></li>
+          <li><img src="icons/control.svg" width="32" height="32" alt=""><div><b>Control Panel</b><span>Desktop colour, wallpaper and date.</span></div></li>
+          <li><img src="icons/partmgr.svg" width="32" height="32" alt=""><div><b>Partition Manager</b><span>Add, label, format and delete drives.</span></div></li>
+          <li><img src="icons/dos.svg" width="32" height="32" alt=""><div><b>MS-DOS Prompt</b><span>A prompt in a window, with history.</span></div></li>
+          <li><img src="icons/progman.svg" width="32" height="32" alt=""><div><b>Program Manager</b><span>Groups of icons that start all the others.</span></div></li>
+          </ul>
+          <div class="cols">
+            <div>
+              <h3>Its own DOS</h3>
+              <p>The DOS and the PC it runs on are inside the program. Text programs, editors, batch files and real-mode games start straight from File Manager, with nothing else to install.</p>
+            </div>
+            <div>
+              <h3>16-bit Windows programs</h3>
+              <p>These need Rust-DOS, a separate and optional library under the GPL. So do DOS programs that use DOS/4GW. If the library is there, they open in the same window. If not, everything else still works.</p>
+            </div>
+            <div>
+              <h3>Drives are folders</h3>
+              <p>C:, D: and E: are ordinary folders on your Linux disk, so you can copy files in and out with any tool. Programs cannot leave them. Deleting a file there really deletes it.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="win needs-js" id="mines" aria-labelledby="mines-title" tabindex="-1">
+      <div class="frame">
+        <header class="bar"><h2 class="title" id="mines-title">Minesweeper</h2></header>
+        <div class="client minebox">
+          <div class="minehead"><output id="mine-left" aria-label="Mines left">010</output><button class="btn" type="button" id="mine-new">New game</button><output id="mine-time" aria-label="Seconds">000</output></div>
+          <div id="mine-grid" role="grid" aria-label="Minefield, 9 by 9, 10 mines"></div>
+          <p id="mine-status" role="status">Clear every square without a mine.</p>
+          <button class="btn" type="button" id="mine-flag" aria-pressed="false">Place flags</button>
+          <p class="note mouse">Right-click also places a flag. On the keyboard: arrows, Enter and F.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="win " id="limits" aria-labelledby="limits-title" tabindex="-1">
+      <div class="frame">
+        <header class="bar"><h2 class="title" id="limits-title">What Does Not Work</h2></header>
+        <div class="client text">
+          <h3>The built-in DOS</h3>
+          <ul>
+            <li>It has no protected mode. Programs that use DOS/4GW are passed to the Rust-DOS library, or end with a message if it is not there.</li>
+            <li>It has no DPMI, so DJGPP programs do not run, with or without the library.</li>
+            <li>It has no floating point unit, EMS memory, serial ports, printers, joysticks, or access to disk sectors.</li>
+          </ul>
+          <h3>16-bit Windows programs</h3>
+          <ul>
+            <li>They always need the Rust-DOS library, and not every program works in it.</li>
+            <li>No Microsoft programs are included. To run the originals, copy your own Windows 3.1 in.</li>
+          </ul>
+          <h3>Its own programs</h3>
+          <ul>
+            <li>Sound Recorder cannot record.</li>
+            <li>Write saves plain text, so bold, italic and alignment are lost.</li>
+            <li>Paintbrush opens only uncompressed BMP files.</li>
+            <li>Cardfile does not support cards with pictures.</li>
+          </ul>
+          <h3>The system</h3>
+          <ul>
+            <li>It runs only on x86-64 Linux with glibc.</li>
+            <li>The screen is always 640×480, enlarged in whole steps to fit the window.</li>
+            <li>One DOS or Windows program runs at a time, and it takes over the whole window.</li>
+            <li>Sound needs ALSA (<code>libasound.so.2</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="win " id="licence" aria-labelledby="licence-title" tabindex="-1">
+      <div class="frame">
+        <header class="bar"><h2 class="title" id="licence-title">Licence</h2></header>
+        <div class="client text">
+          <p>The code written for Win31 Native is free software under the <a href="https://github.com/toeeshchaudhary/win31-native/blob/main/LICENSE">MIT licence</a>.</p>
+          <p>The optional <a href="https://github.com/dividebysandwich/rust-dos">Rust-DOS</a> library is a separate project under the GPL, version 2 or later. If you pass it on, its terms apply.</p>
+          <p>The program shows some icons, pictures, fonts and sounds that belong to Microsoft. The MIT licence does not cover them. See <a href="https://github.com/toeeshchaudhary/win31-native/blob/main/NOTICE.md">NOTICE.md</a> before you pass the program on.</p>
+          <p>The start-up picture on this page is Microsoft&rsquo;s, too. The icons are not: they were drawn for it.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>Windows and MS-DOS are trademarks of Microsoft. This project is not affiliated with or endorsed by Microsoft.</p>
+    <p><a href="https://github.com/toeeshchaudhary/win31-native">Win31 Native on GitHub</a></p>
+  </footer>
+</body>
+</html>
