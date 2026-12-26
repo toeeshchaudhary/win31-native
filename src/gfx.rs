@@ -55,7 +55,8 @@ impl Rect {
         let (x, y) = (self.x.max(o.x), self.y.max(o.y));
         let w = (self.right().min(o.right()) - x).max(0);
         let h = (self.bottom().min(o.bottom()) - y).max(0);
-        Self::new(x, y, w, h)
+        // Without width there are no rows to visit either, whose start could be out of bounds.
+        if w == 0 || h == 0 { Self::new(x, y, 0, 0) } else { Self::new(x, y, w, h) }
     }
 
     /// A `w` x `h` rectangle centred in this one.
@@ -577,6 +578,8 @@ mod tests {
         let r = Rect::new(-50, -50, 10, 10);
         fb.fill(r, 1);
         fb.frame(r.offset(500, 500), 1);
+        // The last row, right of the screen.
+        fb.fill(Rect::new(50, 19, 10, 1), 1);
         fb.dither(r, 1, 2);
         fb.icon("notepad", -40, 100);
         fb.small_icon("notepad", -5, -5);
